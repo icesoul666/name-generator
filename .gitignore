@@ -1,0 +1,17 @@
+# 依赖目录
+node_modules/
+
+# 私人环境变量和密钥
+.env
+.env.*
+!.env.example
+
+# 日志和缓存
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# 本地打包产物
+*.zip

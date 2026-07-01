@@ -1,0 +1,1506 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中文名字生成器</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,'Noto Serif SC','Microsoft YaHei',sans-serif;
+  background:linear-gradient(135deg,#fdf6f0 0%,#f0e6d3 100%);
+  min-height:100vh;color:#3d2c1a
+}
+.container{max-width:820px;margin:0 auto;padding:20px 20px 32px}
+.header{text-align:center;margin-bottom:20px}
+.header h1{
+  font-size:1.4rem;font-weight:700;
+  background:linear-gradient(135deg,#c0392b,#e67e22);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:3px
+}
+.header p{color:#8b7355;margin-top:2px;font-size:.75rem}
+.card{
+  background:rgba(255,248,240,.85);backdrop-filter:blur(12px);
+  border:1px solid rgba(200,170,140,.3);border-radius:14px;
+  padding:20px 24px;box-shadow:0 8px 32px rgba(100,70,40,.1);margin-bottom:12px;
+  display:flex;flex-direction:column
+}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{
+  display:flex;align-items:center;
+  border:2px solid #d4c5b0;border-radius:10px;
+  background:#fffcf8;overflow:hidden
+}
+.form-group label{
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;font-weight:700;color:#fff;line-height:1.4;
+  letter-spacing:.5px;white-space:nowrap;flex-shrink:0;
+  background:#b8a088;padding:8px 14px;min-width:4em
+}
+.form-group.full{
+  grid-column:1/-1;
+  display:flex;align-items:stretch;
+  border:2px solid #d4c5b0;border-radius:10px;
+  padding:0;background:#fffcf8;overflow:hidden
+}
+.form-group.full label{
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;font-weight:700;color:#fff;line-height:1.4;
+  letter-spacing:.5px;white-space:nowrap;flex-shrink:0;
+  background:#b8a088;padding:8px 14px;min-width:6em
+}
+.form-group.full textarea{
+  border:none;border-radius:0;padding:8px 10px;font-size:.85rem;line-height:1.4;
+  background:#fffcf8;color:#3d2c1a;outline:none;width:100%;flex:1;resize:vertical;
+  font-family:inherit
+}
+.form-group input,.form-group select{
+  border:none;border-radius:0;padding:8px 10px;font-size:.85rem;line-height:1.4;
+  background:#fffcf8;color:#3d2c1a;outline:none;width:100%;flex:1;
+  min-width:0
+}
+.form-group input:focus,.form-group select:focus{outline:none}
+.form-group input::placeholder,.form-group textarea::placeholder{color:#b8a088}
+.form-group.ai-group{
+  border:2px solid #d4c5b0;border-radius:10px;overflow:hidden;
+  grid-column:1/-1;display:block;padding:8px 10px;
+  background:#fffcf8;transition:all .2s
+}
+.form-group.ai-group.ai-on{border-color:#c0392b;background:#fff5f2}
+.form-group.ai-group.ai-off{opacity:.55}
+.ai-header{display:flex;align-items:center;gap:6px;width:100%}
+.ai-header .ai-label{font-size:.8rem;font-weight:600;color:#4a3520;display:flex;align-items:center;gap:6px}
+.toggle-switch{position:relative;width:36px;height:20px;flex-shrink:0;cursor:pointer;display:inline-block}
+.toggle-slider{position:absolute;inset:0;background:#ccc;border-radius:10px;transition:.2s}
+.toggle-slider::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s}
+.toggle-switch.on .toggle-slider{background:#c0392b}
+.toggle-switch.on .toggle-slider::after{transform:translateX(16px)}
+.ai-status{font-size:.75rem;color:#8b7355;flex:1;text-align:right}
+.ai-btn{font-size:.75rem;padding:2px 10px;border:1px solid #d4c5b0;border-radius:6px;background:#f5efe8;cursor:pointer;color:#5a4530;white-space:nowrap}
+.ai-btn:hover{background:#e8dbcc}
+.ai-btn.primary{background:#c0392b;color:#fff;border-color:#c0392b}
+.ai-btn.primary:hover{background:#a93226}
+.ai-body{display:none;gap:6px;align-items:center;width:100%;margin-top:6px;flex-wrap:wrap}
+.ai-body.show{display:flex}
+.ai-body select,.ai-body input[type=password],.ai-body input[type=text]{flex:1;min-width:100px}
+.ai-msg{font-size:.75rem;color:#8b7355;flex:1}
+.custom-url{display:none;width:100%;gap:6px;align-items:center;margin-top:4px}
+.custom-url.show{display:flex}
+.custom-url label{font-size:.75rem;color:#6b5340;white-space:nowrap}
+.custom-url input{flex:1}
+.btn-row{display:flex;gap:12px;margin-top:12px}
+.btn{
+  flex:1;padding:8px;border:none;border-radius:8px;font-size:.85rem;
+  font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:1px
+}
+.btn-primary{
+  background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(192,57,43,.3)}
+.btn-secondary{background:#dccfc0;color:#5a4530}
+.btn-secondary:hover{background:#cdbbaa}
+.names-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.name-card{
+  background:#fffcf8;border:1px solid #e8dbcc;border-radius:10px;
+  padding:12px 8px;text-align:center;transition:all .2s;cursor:pointer
+}
+.name-card:hover{
+  transform:translateY(-2px);box-shadow:0 4px 12px rgba(100,70,40,.1);border-color:#c0392b
+}
+.name-card .full-name{font-size:1.05rem;font-weight:700;color:#3d2c1a}
+.name-card .detail{font-size:.7rem;color:#8b7355;margin-top:3px}
+.name-card .meaning{font-size:.65rem;color:#a08b70;margin-top:4px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name-card .courtesy{font-size:.75rem;color:#6b5340;margin-top:2px;font-style:italic}
+.name-card .badge{
+  display:inline-block;font-size:.65rem;padding:1px 7px;border-radius:5px;margin-top:4px
+}
+.badge-male{background:#d4e6f1;color:#1a5276}
+.badge-female{background:#fdebd0;color:#935e1a}
+.badge-unisex{background:#e8daef;color:#5b2c6f}
+.empty-state{text-align:center;padding:24px 20px;color:#8b7355;font-size:.85rem}
+.empty-state .icon{font-size:2rem;margin-bottom:4px}
+.toast{
+  position:fixed;bottom:30px;left:50%;transform:translateX(-50%);
+  background:#3d2c1a;color:#fff;padding:8px 20px;border-radius:8px;
+  font-size:.8rem;z-index:999;opacity:0;transition:opacity .3s;
+  pointer-events:none
+}
+.toast.show{opacity:1}
+.tag{
+  display:inline-block;font-size:.7rem;padding:4px 10px;border-radius:20px;
+  background:#e8dbcc;color:#6b5340;margin-top:8px
+}
+.results-area{flex:1;overflow-y:auto;min-height:0;margin-top:12px;padding-top:12px;border-top:1px solid #e8dbcc;max-height:60vh}
+.results-area .names-grid{margin-top:0}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.name-card{animation:fadeIn .3s ease both}
+@media(max-width:600px){
+  .form-grid{grid-template-columns:1fr}
+  .names-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .header h1{font-size:1.2rem}
+  .header p{display:none}
+  .card{padding:16px}
+  .container{padding:12px 12px 20px}
+  .footer{display:none}
+  .results-area{max-height:none}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>名字生成器</h1>
+    <p>AI 辅助 · 中文角色起名</p>
+  </div>
+
+  <div class="card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>姓氏</label>        <input type="text" id="surname" placeholder="可选" maxlength="4">
+      </div>
+      <div class="form-group">
+        <label>名字</label>        <input type="text" id="givenName" placeholder="可选" maxlength="6">
+      </div>
+      <div class="form-group">
+        <label>性别</label>
+        <select id="gender">
+          <option value="random">🎲 随机</option>
+          <option value="male">♂ 男性</option>
+          <option value="female">♀ 女性</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>数量</label>
+        <input type="number" id="count" value="10" min="1" max="50">
+      </div>
+      <div class="form-group">
+        <label>风格</label>
+        <select id="nameMode">
+          <option value="regular">普通</option>
+          <option value="artistic">意境</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label style="min-width:3.5em">表字</label>
+        <select id="courtesyMode">
+          <option value="off">关</option>
+          <option value="regular">普通</option>
+          <option value="artistic">意境</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>角色描述</label>
+        <textarea id="description" rows="3" placeholder="例：冷傲剑客，行走江湖，性格孤僻（选填，按描述风格生成）"></textarea>
+      </div>
+      <div class="form-group full ai-group" id="aiGroup">
+        <div class="ai-header">
+          <span class="ai-label">AI 增强</span>
+          <span class="ai-status" id="aiStatus">未配置</span>
+          <span class="toggle-switch" id="aiToggle">
+            <span class="toggle-slider"></span>
+          </span>
+          <button class="ai-btn" id="aiConfigBtn">配置</button>
+        </div>
+        <div class="ai-body" id="aiBody">
+          <select id="aiProvider">
+            <option value="freeqwu">Free QWQ (免费，不稳定)</option>
+            <option value="siliconflow">SiliconFlow</option>
+            <option value="zhipu">智谱AI</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="moonshot">Moonshot</option>
+            <option value="qwen">通义千问</option>
+            <option value="openai">OpenAI</option>
+            <option value="claude">Claude</option>
+            <option value="gemini">Gemini</option>
+            <option value="custom">自定义服务器</option>
+          </select>
+          <div class="custom-url" id="customUrlRow">
+            <label>服务器地址</label>
+            <input type="text" id="customBaseUrl" placeholder="例: http://your-server:11434/v1">
+          </div>
+          <input type="password" id="aiApiKey" placeholder="API Key（Ollama可留空）">
+          <button class="ai-btn primary" id="aiSaveBtn">保存</button>
+          <button class="ai-btn" id="aiClearBtn">清除</button>
+          <span class="ai-msg" id="aiMsg"></span>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="generateBtn">⚡ 生成</button>
+      <button class="btn btn-secondary" id="clearBtn">清 空</button>
+    </div>
+    <div id="detectInfo" style="display:none;margin-top:8px;padding:6px 12px;background:#f0e6d3;border-radius:8px;font-size:.8rem;color:#6b5340"></div>
+    <div class="results-area">
+      <div id="emptyState" class="empty-state">
+        <div class="icon">🖋</div>
+        <div>点击「生成」按钮获取名字</div>
+        <div class="tag">点击名字卡片复制</div>
+      </div>
+      <div id="namesContainer" class="names-grid" style="display:none"></div>
+      <div id="countInfo" style="display:none;text-align:center;margin-top:12px;color:#8b7355;font-size:.85rem"></div>
+    </div>
+  </div>
+
+  <div class="footer" style="text-align:center;color:#a08b70;font-size:.7rem;margin-top:12px">
+    支持 SiliconFlow / 智谱AI 等国内免费额度 · 也支持离线生成
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== 名字数据库 ==========
+const SURNAMES = [
+  '李','王','张','刘','陈','杨','赵','黄','周','吴','徐','孙','胡','朱','高','林','何','郭','马','罗',
+  '梁','宋','郑','谢','韩','唐','冯','于','董','萧','程','曹','袁','邓','许','傅','沈','曾','彭','吕',
+  '苏','卢','蒋','蔡','贾','丁','魏','薛','叶','阎','余','潘','杜','戴','夏','钟','汪','田','任','姜',
+  '范','方','石','姚','谭','廖','邹','熊','金','陆','郝','孔','白','崔','康','毛','邱','秦','江','史',
+  '顾','侯','邵','孟','龙','万','段','钱','汤','尹','黎','易','常','武','乔','贺','赖','龚','文',
+  '萧','沈','林','墨','风','云','秦','楚','燕','韩','赵','司','慕','轩','孤','端','欧','尉','诸','令',
+  '慕容','司徒','上官','欧阳','夏侯','诸葛','司马','东方','独孤','南宫','万俟','端木','公羊','公冶',
+  '宗政','濮阳','淳于','单于','太史','申屠','赫连','宇文','第五','子车','闾丘','巫马','谷梁'
+];
+
+const MALE_GIVEN = [
+  '伟','强','磊','军','勇','明','杰','浩','峰','飞','文','博','辉','鹏','彬','涛','宇','志','泽','晨',
+  '昊','天','毅','恒','凯','睿','辰','炫','龙','威','刚','健','钧','锋','振','雄','豪','才','良',
+  '海','翔','凡','超','亮','华','平','安','宁','远','达','兴','盛','瑞','祥','福','贵','荣','昌',
+  '剑','雷','云','冰','寒','风','行','野','山','川','河','江','湖','海','峰','岳','岩','松','柏','林',
+  '子轩','子涵','宇轩','浩宇','浩然','梓豪','俊杰','志远','天宇','文博','明杰','云龙','剑锋',
+  '振东','一鸣','星河','凌云','北辰','瑾瑜','景行','承志','少卿','无痕','清风','皓月','长空',
+  '暮白','归远','行之','墨尘','孤舟','听风','念安','白衣','南风','流年','余笙','长风','离歌',
+  '顾北','西洲','寒江','千帆','逐月','破晓','御风','问剑','孤城','天涯','飞白','惊蛰',
+  '云帆','书白','君逸','修远','知行','明远','致远','思远','行简','若愚','问柳','寻梅',
+  '孤鸿','归雁','长风','乘风','破浪','沧海','桑田','昆仑','长河','落日','朝歌','暮鼓',
+  '宸宇','星野','北辰','寒川','临渊','栖梧','鸣泉','醉月','踏雪','寻梅','忆枫','听涛',
+  '观澜','知鱼','临风','御剑','归尘','忘机','栖迟','澹台','钟离','玄霄','青玄','太初',
+  '云逸','孤云','夜白','苍梧','青岚','紫宸','玉衡','天权','瑶光','开阳','枢机','北辰',
+  '无寂','归墟','太一','玄都','碧落','黄泉','九霄','重楼','飞雪','连城','璧月','倾风',
+];
+
+const FEMALE_GIVEN = [
+  '芳','娟','敏','静','丽','燕','玲','婷','雪','梅','琳','萍','红','莲','英','华','秀','霞','芝',
+  '雨','晴','瑶','萱','薇','彤','蕾','馨','怡','甜','婉','嫣','娇','娴','淑','惠','洁','冰','清',
+  '兰','竹','菊','荷','菱','芙','蓉','茜','芷','蕊','蝶','莺','燕','雁','鸾','凤','凰','鸳','鸯',
+  '碧','玉','珠','翠','黛','眉','唇','齿','发','指','腰','身','步','声','容','笑','泪','梦','魂',
+  '语嫣','梦瑶','雨晴','紫萱','若曦','婉婷','诗涵','思颖','语冰','芷若','清浅','安然','知夏',
+  '以沫','半夏','初雪','暮雪','浅月','云梦','千寻','若水','灵素','念慈','听荷','挽歌','扶苏',
+  '长安','锦瑟','华年','未央','朝歌','晚晴','花落','惊鸿','翩若','游云','映雪','含烟','凝霜',
+  '沐晴','南栀','清梦','微澜','映月','知意','书瑶','洛神','湘灵','弄玉',
+  '婉清','语柔','月汐','云歌','雪见','风眠','霜华','露华','烟岚','晴川','盈盈','脉脉',
+  '楚楚','依依','悠悠','迟迟','霏霏','皎皎','泠泠','楚楚','翩翩','姗姗','袅袅','冉冉',
+  '蒹葭','白露','采薇','卷耳','桃夭','灼华','蓁蓁','依依','采苓','琼琚','琼玖','琼瑶',
+  '如月','如雪','如画','如烟','如梦','如歌','如诗','如云','如霜','如露','如风','如影',
+  '素心','清欢','浅喜','深爱','长情','永念','不忘','相思','相望','相守','相知','相依',
+  '绾青','画眉','点绛','描红','妆成','含章','弄影','寻香','问花','听雨','踏歌','行云',
+  '寄萍','飘絮','浮萍','落霞','孤鹜','秋水','长天','碧云','红叶','黄花','西风','北雁',
+];
+
+const UNISEX_GIVEN = [
+  '子涵','思远','一鸣','天赐','嘉怡','文轩','明哲','晨曦','沐阳','知鱼','清和',
+  '景明','云舒','致远','明远','怀瑾','承恩','守拙','归真','若愚','知非','行简',
+  '星野','川泽','林溪','月白','风吟','知遥','安歌','予白','今安','未晞',
+  '乐山','乐水','朝闻','夕可','见素','抱朴','光尘','谷神','玄同','自然',
+  '悠然','旷然','浩然','澹然','淡然','坦然','沛然','欣然','怡然','悠然',
+  '泊如','旷如','澹如','晏如','廓如','沛如','熙如','穆如','蔼如','斐如',
+  '时雨','春风','夏云','秋月','冬雪','四时','岁寒','松柏','芝兰','玉树',
+];
+
+// ========== 三维匹配系统 ==========
+// 维度1: 体裁 → 命名风格
+const GENRE_RULES = [
+  { id:'xianxia', kw:'仙 修 道 灵 法 丹 鼎 真 元 天 飞升 渡劫 仙人 修士 散人 宗门', chars:'清寒墨云月溪岚灵玄幽素雪玉琼瑶霜风烟' },
+  { id:'wuxia',   kw:'剑 刀 武 侠 江 湖 客 醉 酒 浪 狂 派 门 招式 内功', chars:'剑风萧狂醉刀啸江湖寒铁刚烈威霆' },
+  { id:'modern',  kw:'现代 都市 公司 上班 学校 程序员 设计师 律师 警察 医院', chars:'明阳安乐晨曦星辰宇轩浩然子涵雨薇' },
+  { id:'dark',    kw:'魔 邪 暗 黑 血 冥 鬼 煞 渊 狱 噬 戮 恶 堕', chars:'魔邪暗冥血煞渊狱噬焚灭殇幽影' },
+  { id:'noble',   kw:'皇 帝 王 宫 殿 朝 廷 宰 将 相 贵 爵 封 赏', chars:'瑾瑜瑶华宸曦曜玺御宣昭明玉璟珺' },
+  { id:'nature',  kw:'山 水 林 风 云 雨 雪 月 花 竹 松 兰 溪 海 春 秋', chars:'山水林风云雨雪月花竹松兰溪海春' },
+];
+const GENRE_FALLBACK = { id:'default', chars:'清雅幽远素淡灵逸云月溪风兰竹书墨' };
+
+// 维度2: 角色本质 → 多面气质
+const ROLE_ARCHETYPES = {
+  // === 手艺人/职业 ===
+  '铁匠': { facets:['craft','strength','fire'], desc:'锻造、力量、烟火气' },
+  '铸':   { facets:['craft','strength','fire'], desc:'铸造、力量' },
+  '锻':   { facets:['craft','strength','fire'], desc:'锻造、坚韧' },
+  '匠':   { facets:['craft','strength'], desc:'手艺、专注' },
+  '工匠': { facets:['craft','strength'], desc:'匠人精神' },
+  '木匠': { facets:['craft','nature'], desc:'木艺、质朴' },
+  '石匠': { facets:['craft','strength'], desc:'凿石、坚韧' },
+  '药师': { facets:['heal','warmth','wisdom'], desc:'草药、治愈' },
+  '医生': { facets:['heal','warmth'], desc:'仁心、治愈' },
+  '医师': { facets:['heal','warmth'], desc:'医术、仁心' },
+  '郎中': { facets:['heal','warmth'], desc:'行医、济世' },
+  '猎人': { facets:['wild','strength','sharp'], desc:'荒野、敏锐' },
+  '渔夫': { facets:['nature','calm'], desc:'江湖、淡泊' },
+  '农夫': { facets:['nature','warmth'], desc:'土地、质朴' },
+  '商人': { facets:['sharp','wealth'], desc:'精明、圆融' },
+  '乞丐': { facets:['free','cold'], desc:'流浪、不羁' },
+  '盗贼': { facets:['shadow','sharp','free'], desc:'隐匿、机敏' },
+  '刺客': { facets:['shadow','sharp','cold'], desc:'暗杀、隐匿' },
+  '杀手': { facets:['shadow','sharp','cold'], desc:'冷血、精准' },
+  '镖师': { facets:['strength','loyalty','honor'], desc:'护镖、义气' },
+  '捕快': { facets:['sharp','justice'], desc:'追凶、正义' },
+  '狱卒': { facets:['cold','strength'], desc:'看守、沉默' },
+  '厨子': { facets:['craft','warmth'], desc:'烹饪、烟火' },
+  '船夫': { facets:['nature','calm'], desc:'江湖、漂泊' },
+  '樵夫': { facets:['nature','strength'], desc:'山林、质朴' },
+  '猎户': { facets:['wild','strength'], desc:'山野、勇猛' },
+  '丫鬟': { facets:['gentle','youth'], desc:'温顺、灵巧' },
+  '书童': { facets:['youth','wisdom'], desc:'伴随、勤勉' },
+  // === 现代职业 ===
+  '老师': { facets:['wisdom','warmth'], desc:'传道、育人' },
+  '教授': { facets:['wisdom','literary'], desc:'学术、深邃' },
+  '学生': { facets:['youth','eager'], desc:'求知、成长' },
+  '记者': { facets:['sharp','justice'], desc:'真相、敏锐' },
+  '律师': { facets:['justice','wisdom'], desc:'辩护、正义' },
+  '法官': { facets:['justice','calm'], desc:'公正、威严' },
+  '警察': { facets:['justice','strength'], desc:'执法、守护' },
+  '消防员': { facets:['strength','heal','duty'], desc:'逆行、救援' },
+  '军人': { facets:['strength','duty','honor'], desc:'服从、荣誉' },
+  '飞行员': { facets:['free','calm'], desc:'蓝天、自由' },
+  '科学家': { facets:['wisdom','mystery'], desc:'探索、发现' },
+  '工程师': { facets:['craft','wisdom'], desc:'建造、创新' },
+  '程序员': { facets:['craft','wisdom'], desc:'逻辑、创造' },
+  '画家': { facets:['literary','free','calm'], desc:'作画、意境' },
+  '音乐家': { facets:['literary','emotional'], desc:'旋律、情感' },
+  '歌手': { facets:['literary','charm'], desc:'歌唱、感染' },
+  '演员': { facets:['charm','emotional'], desc:'演绎、共情' },
+  '舞者': { facets:['charm','free'], desc:'舞动、自由' },
+  '作家': { facets:['literary','emotional','wisdom'], desc:'写作、洞察' },
+  '诗人': { facets:['literary','free','emotional'], desc:'写诗、感性' },
+  '厨师': { facets:['craft','warmth'], desc:'烹饪、匠心' },
+  '设计师': { facets:['craft','noble'], desc:'创意、美学' },
+  '企业家': { facets:['power','wisdom'], desc:'魄力、远见' },
+  // === 武侠/仙侠 ===
+  '剑客': { facets:['sharp','free','cold'], desc:'仗剑、独行' },
+  '刀客': { facets:['sharp','wild','strength'], desc:'快刀、豪迈' },
+  '侠客': { facets:['free','honor','strength'], desc:'行侠、仗义' },
+  '隐士': { facets:['calm','wisdom','free'], desc:'隐居、淡泊' },
+  '宗师': { facets:['wisdom','strength','calm'], desc:'一代宗师' },
+  '掌门': { facets:['wisdom','honor'], desc:'统领、威望' },
+  '长老': { facets:['wisdom','calm'], desc:'资历、沉稳' },
+  '弟子': { facets:['youth','eager'], desc:'求学、成长' },
+  '散人': { facets:['free','calm'], desc:'自在、洒脱' },
+  '魔头': { facets:['dark','power'], desc:'邪恶、霸道' },
+  '妖':   { facets:['charm','dark','mystery'], desc:'妖媚、诱惑' },
+  '鬼':   { facets:['dark','cold','mystery'], desc:'阴森、诡异' },
+  '仙人': { facets:['calm','mystery','noble'], desc:'修仙、超脱' },
+  '修士': { facets:['calm','wisdom'], desc:'修行、悟道' },
+  '剑仙': { facets:['sharp','free','mystery'], desc:'剑道、仙风' },
+  '武者': { facets:['strength','wild'], desc:'修炼、战斗' },
+  '武将': { facets:['strength','honor','duty'], desc:'征战、忠义' },
+  '谋士': { facets:['wisdom','shadow'], desc:'谋略、智计' },
+  '军师': { facets:['wisdom','calm'], desc:'运筹、帷幄' },
+  // === 身份地位 ===
+  '皇帝': { facets:['power','noble','majesty'], desc:'帝王、天子' },
+  '将军': { facets:['strength','honor','power'], desc:'统帅、征战' },
+  '士兵': { facets:['strength','duty'], desc:'服从、坚韧' },
+  '侍卫': { facets:['loyalty','sharp','strength'], desc:'守护、忠诚' },
+  '宰相': { facets:['wisdom','power'], desc:'治国、谋略' },
+  '公主': { facets:['noble','charm'], desc:'高贵、优雅' },
+  '王爷': { facets:['noble','power'], desc:'皇族、权势' },
+  '宫女': { facets:['gentle','charm'], desc:'温顺、清秀' },
+  '书生': { facets:['wisdom','gentle','literary'], desc:'读书、文雅' },
+  '琴师': { facets:['literary','calm','emotional'], desc:'抚琴、知音' },
+  '僧人': { facets:['calm','wisdom'], desc:'修行、悟道' },
+  '道士': { facets:['mystery','wisdom','calm'], desc:'修道、炼丹' },
+  // === 生物/种族 ===
+  '龙':   { facets:['power','majesty','mystery'], desc:'神龙、至高' },
+  '凤':   { facets:['noble','charm','fire'], desc:'凤凰、高贵' },
+  '狼':   { facets:['wild','sharp','pack'], desc:'野性、群体' },
+  '狐':   { facets:['charm','mystery','sharp'], desc:'狡黠、灵动' },
+  '虎':   { facets:['strength','majesty','wild'], desc:'猛虎、威严' },
+  '鹤':   { facets:['calm','noble','free'], desc:'仙鹤、脱俗' },
+  '鱼':   { facets:['free','calm'], desc:'游鱼、自在' },
+  '蛇':   { facets:['mystery','cold','sharp'], desc:'阴柔、致命' },
+  '鹿':   { facets:['gentle','noble','calm'], desc:'灵动、温驯' },
+  '鹰':   { facets:['sharp','free','wild'], desc:'锐利、翱翔' },
+  '熊':   { facets:['strength','wild'], desc:'憨厚、勇猛' },
+  '猿':   { facets:['free','wild'], desc:'灵巧、不羁' },
+  // === 幻想种族 ===
+  '精灵': { facets:['noble','free','mystery'], desc:'优雅、长寿' },
+  '矮人': { facets:['craft','strength'], desc:'锻造、坚韧' },
+  '吸血鬼': { facets:['dark','charm'], desc:'永生、诱惑' },
+  '恶魔': { facets:['dark','power'], desc:'堕落、诱惑' },
+  '天使': { facets:['noble','heal'], desc:'圣洁、守护' },
+  '亡灵': { facets:['dark','cold'], desc:'死亡、不屈' },
+  '兽人': { facets:['strength','wild','pack'], desc:'野性、部落' },
+  '法师': { facets:['wisdom','mystery'], desc:'奥术、智慧' },
+  '战士': { facets:['strength','duty','honor'], desc:'战斗、荣耀' },
+  '游侠': { facets:['free','sharp','nature'], desc:'流浪、正义' },
+  '德鲁伊': { facets:['nature','calm','mystery'], desc:'自然、变形' },
+  '吟游诗人': { facets:['literary','free','charm'], desc:'传颂、流浪' },
+  // === 魔法/神秘 ===
+  '巫师': { facets:['mystery','dark'], desc:'神秘、诅咒' },
+  '女巫': { facets:['mystery','charm','dark'], desc:'神秘、诱惑' },
+  '术士': { facets:['mystery','power'], desc:'法术、契约' },
+  '祭司': { facets:['wisdom','heal','calm'], desc:'仪式、治愈' },
+  '占卜师': { facets:['mystery','wisdom'], desc:'预知、洞察' },
+  '炼金术士': { facets:['craft','mystery','wisdom'], desc:'炼金、转化' },
+};
+
+// 维度3: 情感基调 → 氛围修饰
+const EMOTION_RULES = [
+  { id:'cold',    kw:'冷 冷酷 冰 寒 霜 雪 傲 孤 酷 漠 凛 冽 萧 杀 刺 阴 郁 忧 哀 悲 伤 孤 独 寂 寞', chars:'寒霜冰雪冷傲凌冽萧剑锋白苍幽玄暮夜隐寂漠影' },
+  { id:'warm',    kw:'温 温暖 柔 婉 淑 贤 惠 静 娴 暖 和 阳 光 春 明 朗 晴 慈 善 仁', chars:'暖温柔和阳春光景明宜安宁晴熙煦慈惠' },
+  { id:'strong',  kw:'霸 王 豪 武 威 雄 刚 勇 猛 强 龙 虎 帝 皇 烈 力 壮 硬 战', chars:'霸威武霆龙虎钧皇帝天王烈刚勇战刀戟铁' },
+  { id:'elegant', kw:'清 雅 幽 仙 灵 空 飘 逸 淡 素 净 澄 玄 诗 书 文 墨', chars:'清雅幽兰竹琴书墨诗词画素淡远空灵云月溪' },
+  { id:'charm',   kw:'妖 媚 娆 艳 倾 红 颜 蝶 花 魅 惑 绮 舞 霞', chars:'嫣媚娆艳倾红蝶颜玉露烟霞绮舞歌醉花影' },
+  { id:'dark',    kw:'魔 邪 暗 黑 血 冥 鬼 煞 渊 狱 噬 戮 恶 堕', chars:'魔邪暗黑血冥鬼狱煞噬渊戮灭焚殇' },
+  { id:'noble',   kw:'瑾 瑜 瑶 华 宸 曦 曜 玺 御 宣 昭 金 尊 贵 高 雅 华 丽', chars:'瑾瑜瑶琼华宸曦曜玺御宣昭明玉璟珺' },
+  { id:'free',    kw:'逍 洒 自在 浪 逸 放 狂 不羁 野 隐 归 隐逸', chars:'逍逸狂放野浪尘游远归孤云风' },
+  { id:'fire',    kw:'火 焰 燃 炎 烈 炉 铸 锻 烤 烧 炽', chars:'火焰燃炎烈炉铸锻炽焱煌烨' },
+];
+
+// 角色气质 → 可选字库
+const FACET_CHARS = {
+  craft:    '锻铸锤炉砧火烟锤铸炉铁钢锋刃砺磨琢雕切磋',
+  strength: '力壮刚猛威武铁钧鼎扛镇岳雄霸壮豪劲',
+  fire:     '火炎焰燃炉炽焱煌烈熔锻烨灼焕',
+  heal:     '仁济活愈佑护药草杏壶康泰宁佑',
+  warmth:   '暖温阳和煦春风晴安宁慈惠暄融怡',
+  wisdom:   '智哲慧明悟洞察敏思聪睿鉴略知学',
+  calm:     '静默沉定渊潭止水泊宁安泰闲适',
+  shadow:   '影隐暗夜幽冥匿遁晦匿潜藏隐',
+  sharp:    '锋刃锐利穿刺破斩截切削劈锐',
+  cold:     '寒冰霜冷冽凛孤傲凄厉萧索',
+  free:     '逸逍狂放浪游野逸自在逍遥逸',
+  honor:    '义忠信诚勇毅节烈廉耻操守',
+  noble:    '瑾瑜华宸璟瑶璋璧玺瑶琪琅珂',
+  power:    '霸帝皇天威龙虎乾坤至尊权势',
+  nature:   '山水林风云雨雪月溪松竹泉石',
+  literary: '书诗词文章墨笔砚卷典籍赋',
+  wild:     '野狼荒莽苍崖啸狂傲',
+  mystery:  '玄幽冥幻灵魅玄奥秘',
+  dark:     '魔邪暗冥血煞渊狱',
+  charm:    '媚娆嫣蝶颜舞烟霞柔',
+  youth:    '少初新萌芽青稚',
+  loyalty:  '忠护守卫随从赤胆肝',
+  justice:  '正义律法裁断刚直公廉',
+  duty:     '卫戍镇守护保防备忠',
+  majesty:  '帝皇龙天威尊崇',
+  wealth:   '金玉财宝鑫裕丰',
+  emotional:'愁怨念忆思悲恸哀',
+  pack:     '群啸聚合同伴盟',
+  fearful:  '惧畏恐惊惮栗',
+  gentle:   '柔婉淑娴惠雅',
+  eager:    '跃试欲奋腾冲',
+};
+
+const FACET_SURNAMES = {
+  craft:    ['欧','干','莫','徐','陈','李','张','王','刘','杨','赵','黄','周','吴','高','林','马','宋'],
+  strength: ['龙','武','秦','楚','赵','雷','项','霍','刘','杨','马','岳','尉','卫','白','耿','殷','傅'],
+  fire:     ['丁','丙','洪','朱','赫','光','辉','耀','烁','焕','灿','烨','徐','陈','张','王','李','赵'],
+  heal:     ['华','张','孙','李','安','仁','济','庞','扁','钱','陈','沈','龚','林','陶','方','施','杨'],
+  warmth:   ['温','安','宁','宋','唐','叶','方','白','苏','李','林','舒','和','惠','邵','余','季','任'],
+  wisdom:   ['诸葛','司','孔','孟','颜','陆','顾','曾','程','朱','周','邵','韩','董','范','蔡','贾','邓'],
+  calm:     ['林','苏','白','云','叶','谢','沈','江','裴','席','计','成','莫','谭','庄','柳','瞿','简'],
+  shadow:   ['聂','黑','冷','薄','郗','空','虞','商','牧','墨','夜','幽','隐','暗','鬼','冥','玄','符'],
+  sharp:    ['锋','刃','铁','金','刚','利','萧','荆','聂','徐','于','钱','瞿','戈','殳','仇','薄','刃'],
+  cold:     ['萧','凌','顾','沈','谢','江','风','寒','冷','慕','容','赫','卢','鲍','戚','仰','屠','鞠'],
+  free:     ['风','云','萧','任','游','令狐','独孤','浪','茅','糜','松','印','咸','浦','能','苍','扶','台'],
+  honor:    ['关','张','赵','岳','卫','霍','忠','义','纪','钟','郜','蔺','能','桓','督','宰','将','司马'],
+  noble:    ['上官','欧阳','慕容','南宫','司徒','轩辕','金','玉','皇','华','公','伯','侯','卿','尹','宰','相','贵'],
+  power:    ['龙','皇','帝','天','王','霸','乾','坤','嬴','刘','李','朱','赵','司马','宇文','拓跋','完颜','爱新觉罗'],
+  nature:   ['林','叶','花','柳','梅','兰','竹','松','柏','谷','井','浦','海','岳','崖','石','苗','荀'],
+  literary: ['文','孔','孟','颜','陆','谢','柳','苏','蔡','韩','欧','阳','詹','靳','席','关','穆','瞿'],
+  wild:     ['狼','荒','苍','野','崖','啸','风','雷','刁','戈','殳','戎','熊','祁','蒲','池','阎','查'],
+  mystery:  ['玄','幽','冥','幻','灵','鬼','神','巫','卜','祝','尚','桑','诸','左','壤','驷','微','巫'],
+  dark:     ['冥','煞','血','阴','司','北','溟','暗','黑','冷','薄','郗','鬼','幽','墨','夜','虞','商'],
+  charm:    ['颜','花','柳','苏','红','烟','霞','慕容','嬴','赵','燕','郑','蔡','卫','陈','潘','蒋','沈'],
+  youth:    ['少','初','新','青','小','童','稚','子','甘','景','薄','巫','印','咸','能','浦','苍','台'],
+  loyalty:  ['卫','护','守','忠','随','从','伴','跟','耿','焦','邴','濮','牛','昌','郗','寿','封','羿'],
+  justice:  ['包','铁','法','正','严','廉','青','明','狄','钟','蓝','荆','聂','蔺','郅','恽','慎','危'],
+  duty:     ['卫','戍','镇','守','护','保','防','备','尉','耿','焦','牛','昌','郗','戈','殳','戎','熊'],
+  majesty:  ['龙','皇','帝','天','王','乾','坤','昊','嬴','刘','李','朱','赵','司马','宇文','拓跋','完颜','爱新觉罗'],
+  wealth:   ['金','玉','宝','鑫','富','贵','财','万','白','范','贾','夏','殷','富','金','满','盈','丰'],
+  emotional:['柳','烟','愁','念','忆','思','悲','苦','戚','聂','薄','郗','商','牧','空','虞','冷','暗'],
+  pack:     ['群','啸','聚','众','合','同','伴','盟','蒲','池','阎','查','能','浦','苍','台','茅','糜'],
+  fearful:  ['惧','畏','恐','惊','惮','慑','栗','寒','冷','薄','郗','鬼','幽','墨','夜','虞','商','牧'],
+  gentle:   ['温','柔','婉','淑','娴','惠','静','雅','苏','叶','林','白','方','安','宁','宋','舒','和'],
+  eager:    ['跃','试','欲','奋','起','飞','腾','冲','刁','戈','殳','戎','熊','祁','蒲','池','阎','查'],
+};
+
+// 旧系统保留（性别检测）
+const VIBE_RULES = [
+  ['冷 寒 冰 霜 雪 傲 孤 酷 漠 凛 冽 萧 杀 刺','cold','male'],
+  ['温 柔 婉 淑 贤 惠 静 娴 淡 暖 和','warm','female'],
+  ['霸 王 豪 武 威 雄 刚 勇 猛 强 龙 虎 帝 皇','strong','male'],
+  ['妖 媚 娆 艳 倾 红 颜 蝶 花 魅 惑','charming','female'],
+];
+
+// ========== 意境模式：语义模式库 ==========
+const ARTISTIC_PATTERNS = [
+  { struct:'s1s2', label:'动名', slots:[
+    {pool:'铸锻炼淬锻造熔锤打切磋琢雕琢磨砺', count:1},
+    {pool:'寒铁霜刃锋芒光芒月影风声雨意云岚', count:1}
+  ]},
+  { struct:'s1s2', label:'形名', slots:[
+    {pool:'孤寒清冷幽寒冰寒风冷冽冽', count:1},
+    {pool:'江月霜雪风烟云岚星辰', count:1}
+  ]},
+  { struct:'s1s2', label:'动向', slots:[
+    {pool:'归凌破逐听望问寻踏临', count:1},
+    {pool:'远云霄尘月星风晓渊岳', count:1}
+  ]},
+  { struct:'s1s2', label:'意象', slots:[
+    {pool:'烟霜星月风云雪雨露', count:1},
+    {pool:'雨月岚影波光澜霞雾', count:1}
+  ]},
+  { struct:'s1之s2', label:'三字古风', slots:[
+    {pool:'铸锻炼淬锻造熔锤', count:1},
+    {pool:'寒铁霜锋月影风声云岚', count:1}
+  ]},
+  { struct:'s1之s2', label:'三字雅致', slots:[
+    {pool:'孤清寒幽冷冽', count:1},
+    {pool:'江月霜雪风烟', count:1}
+  ]},
+  { struct:'如s1s2', label:'三字比喻', slots:[
+    {pool:'寒清幽冷', count:1},
+    {pool:'月霜风烟', count:1}
+  ]},
+  { struct:'s1s2', label:'时象', slots:[
+    {pool:'暮晨夜晓霜秋', count:1},
+    {pool:'雪霜雨风月星露', count:1}
+  ]},
+  { struct:'s1s2', label:'否定', slots:[
+    {pool:'无不未非莫无', count:1},
+    {pool:'痕凡尘俗世染期央', count:1}
+  ]},
+  { struct:'s1s2', label:'数象', slots:[
+    {pool:'一两千千万九半三', count:1},
+    {pool:'剑帆舟羽鹤峰岳帆', count:1}
+  ]},
+  { struct:'s1s2', label:'地动', slots:[
+    {pool:'临望归隐卧听立', count:1},
+    {pool:'渊岳山林泉峰谷', count:1}
+  ]},
+  { struct:'以s1为s2', label:'三字理念', slots:[
+    {pool:'剑心霜骨月魂风骨', count:1},
+    {pool:'刚柔清幽寒暖', count:1}
+  ]},
+  { struct:'s1而不s2', label:'三字辩证', slots:[
+    {pool:'刚清冷孤', count:1},
+    {pool:'锐俗媚柔', count:1}
+  ]},
+  { struct:'若s1之s2', label:'三字比拟', slots:[
+    {pool:'寒清幽冷', count:1},
+    {pool:'风月雪霜', count:1}
+  ]},
+];
+
+const FACET_PATTERNS = {
+  craft:[0,4,10], strength:[0,2,9], fire:[0,4,10], heal:[1,5,7], warmth:[1,3,7],
+  wisdom:[1,5,11], calm:[1,3,7], shadow:[2,4,10], sharp:[0,2,9], cold:[1,4,8],
+  free:[2,3,10], honor:[0,2,9], noble:[1,6,12], power:[0,2,9], nature:[3,1,7],
+  literary:[1,5,11], wild:[0,2,10], mystery:[3,4,13], dark:[0,4,8], charm:[1,6,13],
+  youth:[3,1,7], loyalty:[0,2,9], justice:[0,2,9], duty:[0,2,10], majesty:[0,2,9],
+  wealth:[1,3,9], emotional:[1,5,8], pack:[0,2,10], fearful:[1,4,8], gentle:[1,6,13],
+  eager:[0,2,9],
+};
+
+function getTone(c) {
+  const pingsheng = '的一是不了人我在有他这中大来上个国到说们为子和你地出会也时要就可以生';
+  return pingsheng.includes(c) ? 1 : 2;
+}
+
+function isRhythmGood(name) {
+  const tones = [...name].map(getTone);
+  for (let i = 0; i < tones.length - 2; i++) {
+    if (tones[i] === tones[i+1] && tones[i+1] === tones[i+2]) return false;
+  }
+  return true;
+}
+
+function generateArtisticName(facets, emotions, usedSet) {
+  const patternIdxSet = new Set();
+  for (const f of facets) {
+    const idxs = FACET_PATTERNS[f];
+    if (idxs) idxs.forEach(i => patternIdxSet.add(i));
+  }
+  if (patternIdxSet.size === 0) {
+    ARTISTIC_PATTERNS.forEach((_, i) => patternIdxSet.add(i));
+  }
+  for (const e of emotions) {
+    if (e.id === 'cold' || e.id === 'dark') { patternIdxSet.add(1); patternIdxSet.add(4); }
+    if (e.id === 'warm' || e.id === 'elegant') { patternIdxSet.add(5); patternIdxSet.add(6); }
+    if (e.id === 'free') { patternIdxSet.add(2); patternIdxSet.add(3); }
+    if (e.id === 'strong') { patternIdxSet.add(0); patternIdxSet.add(2); }
+    if (e.id === 'charm') { patternIdxSet.add(6); patternIdxSet.add(3); }
+  }
+  const candidates = [...patternIdxSet].map(i => ARTISTIC_PATTERNS[i]).filter(Boolean);
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const pattern = randItem(candidates);
+    let name = pattern.struct;
+    for (let si = 0; si < pattern.slots.length; si++) {
+      const slot = pattern.slots[si];
+      const chars = slot.pool.split('');
+      const pick = randItem(chars);
+      name = name.replace(`s${si+1}`, pick);
+    }
+    name = name.replace(/s\d/g, '');
+    if (name.length >= 2 && name.length <= 4 && !usedSet.has(name) && isRhythmGood(name)) {
+      return name;
+    }
+  }
+  const allChars = '寒霜冰雪冷傲凌冽萧剑锋白苍幽玄暮夜隐寂漠影清风云月溪';
+  const c1 = randItem(allChars.split(''));
+  const c2 = randItem(allChars.split(''));
+  const name = c1 + c2;
+  if (!usedSet.has(name)) return name;
+  return null;
+}
+
+// ========== 表字生成系统 ==========
+const SEMANTIC_GRAPH = {
+  // 冷/寒 相关
+  '寒': { same:['霜','雪','冰','冷','冽','凛'], cause:['凌','破','御','胜','消'], extend:['月','风','夜','江','山'], reverse:['暖','煦','温','融','晴'] },
+  '霜': { same:['寒','雪','冰','冷','露','雾'], cause:['凝','结','化','消','映'], extend:['天','月','林','叶','晨'], reverse:['暖','融','晴','润'] },
+  '雪': { same:['霜','冰','寒','冷','雾','霰'], cause:['覆','映','照','融','化'], extend:['山','夜','月','松','梅'], reverse:['融','化','暖','春'] },
+  '冰': { same:['寒','霜','雪','冷','冻','凝'], cause:['破','裂','碎','融','化'], extend:['心','弦','月','玉','泉'], reverse:['暖','融','化','温'] },
+  '冷': { same:['寒','霜','冰','冽','凛','寂'], cause:['凌','破','御','耐'], extend:['月','风','夜','剑','影'], reverse:['暖','温','热','煦'] },
+  '冽': { same:['寒','冷','凛','霜','冰'], cause:['刺','侵','透','破'], extend:['风','夜','月'], reverse:['暖','温','煦'] },
+  '凛': { same:['寒','冷','冽','霜','肃'], cause:['对','抗','受','承'], extend:['风','气','然'], reverse:['温','暖','柔'] },
+  // 火/热 相关
+  '火': { same:['焰','炎','燃','炽','烈','炬'], cause:['焚','烧','熔','炼','锻'], extend:['炉','山','天','夜','原'], reverse:['冰','寒','霜','冷','水'] },
+  '焰': { same:['火','炎','燃','炽','烈','炬'], cause:['燃','焚','灼','耀'], extend:['天','夜','原','空','星'], reverse:['冰','寒','暗','灭'] },
+  '炎': { same:['火','焰','燃','炽','烈'], cause:['焚','烧','熔','炼'], extend:['天','夏','日','原','山'], reverse:['冰','寒','冷','凉'] },
+  '烈': { same:['火','焰','猛','刚','暴','炽'], cause:['破','碎','焚','燃'], extend:['日','风','天','原'], reverse:['柔','温','缓'] },
+  '燃': { same:['火','焰','炎','炽','焚'], cause:['尽','化','灭','起'], extend:['灯','烛','夜','星'], reverse:['灭','熄','冷'] },
+  // 风/云 相关
+  '风': { same:['云','岚','烟','雾','飙','飕'], cause:['吹','拂','卷','破','御'], extend:['月','夜','江','林','山'], reverse:['静','止','定','息'] },
+  '云': { same:['风','岚','烟','雾','霞','霓'], cause:['散','聚','开','破','卷'], extend:['天','山','月','海','峰'], reverse:['散','消','灭','敛'] },
+  '岚': { same:['风','云','烟','雾','霞'], cause:['散','化','聚','起'], extend:['山','林','谷','峰','月'], reverse:['散','消','晴'] },
+  '雾': { same:['云','烟','岚','霭','霾'], cause:['散','破','穿','化'], extend:['江','山','林','晨','夜'], reverse:['散','消','晴','朗'] },
+  // 水/江 相关
+  '水': { same:['江','河','湖','海','泉','溪'], cause:['流','渡','涉','泛','饮'], extend:['天','月','云','山','烟'], reverse:['火','旱','竭','枯'] },
+  '江': { same:['水','河','湖','海','川','泽'], cause:['渡','涉','泛','临','望'], extend:['天','月','风','山','帆'], reverse:['旱','竭','枯'] },
+  '湖': { same:['水','江','河','海','潭','泊'], cause:['泛','临','望','映'], extend:['月','山','烟','雨','柳'], reverse:['旱','竭','枯'] },
+  '海': { same:['水','江','河','湖','洋','渊'], cause:['渡','涉','潜','望','纳'], extend:['天','月','风','云','帆'], reverse:['旱','竭','枯'] },
+  '泉': { same:['水','溪','涧','潭','泊'], cause:['涌','流','汲','饮'], extend:['石','山','松','月','清'], reverse:['枯','竭','干'] },
+  '溪': { same:['水','泉','涧','潭','河'], cause:['涉','听','临','循'], extend:['山','林','石','月','竹'], reverse:['枯','竭','干'] },
+  // 月/星 相关
+  '月': { same:['星','辰','日','光','辉','华'], cause:['邀','映','照','伴'], extend:['夜','天','风','云','山'], reverse:['日','昼','阳'] },
+  '星': { same:['月','辰','光','辉','曜'], cause:['映','照','伴','追'], extend:['夜','天','空','河','汉'], reverse:['日','昼'] },
+  '辰': { same:['星','月','光','辉','曜'], cause:['映','照','伴'], extend:['夜','天','星','汉','空'], reverse:['日','昼'] },
+  // 金/铁 相关
+  '铁': { same:['钢','金','锡','铜','铸','锻'], cause:['淬','炼','铸','锻','磨'], extend:['寒','冷','锋','刃','甲'], reverse:['锈','蚀','朽','腐'] },
+  '金': { same:['铁','钢','玉','石','银','铜'], cause:['铸','锻','炼','琢','磨'], extend:['秋','天','声','光','辉'], reverse:['锈','蚀','朽'] },
+  '剑': { same:['刀','刃','锋','戟','戈','矛'], cause:['挥','斩','刺','拔','铸'], extend:['客','侠','心','影','寒'], reverse:['鞘','藏','隐'] },
+  '刀': { same:['剑','刃','锋','戟','戈'], cause:['挥','斩','劈','拔'], extend:['客','侠','影','光','寒'], reverse:['鞘','藏'] },
+  // 山/石 相关
+  '山': { same:['岳','峰','岭','崖','岩','壑'], cause:['攀','越','登','临','望'], extend:['云','风','月','松','石'], reverse:['谷','渊','壑'] },
+  '石': { same:['岩','崖','磐','碑'], cause:['琢','磨','凿','刻'], extend:['山','泉','松','月','云'], reverse:['沙','尘','土'] },
+  '峰': { same:['山','岳','岭','崖','巅'], cause:['攀','越','登','临'], extend:['云','天','月','雪','松'], reverse:['谷','渊'] },
+  // 木/林 相关
+  '林': { same:['森','木','竹','松','柏','柳'], cause:['入','穿','隐','栖','伐'], extend:['风','泉','鸟','烟','雾'], reverse:['荒','枯','焚'] },
+  '松': { same:['柏','杉','桐','槐','柳','榆'], cause:['栖','隐','倚','听','望'], extend:['风','月','泉','石','鹤'], reverse:['伐','枯','朽'] },
+  '竹': { same:['松','柏','梅','兰','柳'], cause:['听','倚','隐','栽'], extend:['风','雨','月','泉','影'], reverse:['伐','枯'] },
+  '梅': { same:['兰','菊','竹','松','荷'], cause:['赏','折','寻','探'], extend:['雪','霜','月','冬','寒'], reverse:['谢','落','枯'] },
+  '兰': { same:['梅','菊','竹','荷','芝'], cause:['佩','赏','采','寻'], extend:['谷','山','风','月','露'], reverse:['谢','枯'] },
+  // 光/明 相关
+  '明': { same:['光','辉','曜','灿','熙','曦'], cause:['破','照','映','耀'], extend:['月','日','天','星','晨'], reverse:['暗','冥','幽','晦','夜'] },
+  '光': { same:['明','辉','曜','灿','曦','华'], cause:['映','照','耀'], extend:['日','月','天','星','剑'], reverse:['暗','影','幽','晦'] },
+  '辉': { same:['明','光','曜','灿','华'], cause:['映','照','耀','增'], extend:['日','月','天','星','金'], reverse:['暗','晦','幽'] },
+  // 暗/夜 相关
+  '暗': { same:['冥','幽','夜','晦','暝','蒙'], cause:['破','穿','透','越'], extend:['影','月','风','巷','谷'], reverse:['明','光','曦','灿'] },
+  '夜': { same:['暮','宵','夕','暝','晦','阑'], cause:['破','穿','越','守'], extend:['月','风','星','雨','霜'], reverse:['晨','朝','旦','晓'] },
+  '幽': { same:['暗','冥','深','寂','静','隐'], cause:['入','探','寻','穿'], extend:['谷','林','径','月','竹'], reverse:['明','亮','显'] },
+  // 自然意象
+  '烟': { same:['雾','岚','霞','霭','霾','氛'], cause:['散','聚','化','袅'], extend:['雨','江','波','柳','村'], reverse:['清','散','消'] },
+  '雨': { same:['霖','霁','霏','潇','沱'], cause:['落','降','洒','沐','听'], extend:['夜','风','江','山','窗'], reverse:['晴','霁','干'] },
+  '花': { same:['蕊','英','华','芳','卉','葩'], cause:['开','落','谢','绽','摘'], extend:['月','风','雨','露','春'], reverse:['谢','落','枯','败'] },
+  '霞': { same:['烟','岚','霓','虹','彩','云'], cause:['映','照','散','染'], extend:['天','晨','暮','山','江'], reverse:['暗','灰','阴'] },
+  '露': { same:['霜','雪','雾','雨','霖'], cause:['凝','结','沾','沐'], extend:['晨','草','花','月','光'], reverse:['蒸','干','消'] },
+  // 抽象概念
+  '孤': { same:['独','寡','孑','单','伶','仃'], cause:['守','对','伴','随'], extend:['鸿','雁','影','月','舟'], reverse:['群','众','伴','偶'] },
+  '远': { same:['遥','迢','邈','渺','旷','悠'], cause:['望','至','达','赴','归'], extend:['山','天','云','帆','行'], reverse:['近','迩','比','邻'] },
+  '归': { same:['返','回','还','来','至'], cause:['盼','望','候','待'], extend:['雁','鸿','途','路','期'], reverse:['去','离','别','出'] },
+  '梦': { same:['幻','境','影','象','泡'], cause:['入','寻','追','破'], extend:['夜','月','星','花','烟'], reverse:['醒','觉','真'] },
+  '思': { same:['念','忆','想','怀'], cause:['起','生','寄','托'], extend:['夜','月','风','雨','远'], reverse:['忘','释','淡'] },
+  '念': { same:['思','忆','想','怀'], cause:['起','生','寄','藏'], extend:['远','旧','初','昔','今'], reverse:['忘','释'] },
+  '愁': { same:['忧','思','念','怨','苦'], cause:['生','起','消','解'], extend:['夜','雨','秋','风','月'], reverse:['喜','乐','欢'] },
+  '诗': { same:['词','赋','文','书','墨'], cause:['作','吟','咏','题'], extend:['酒','月','花','风','雨'], reverse:['默','静'] },
+  '歌': { same:['吟','咏','唱','啸','鸣'], cause:['听','和','赋','作'], extend:['风','月','夜','天','山'], reverse:['默','止','息'] },
+  '醉': { same:['痴','迷','沉','酣'], cause:['卧','眠','听','望'], extend:['酒','月','花','风','夜'], reverse:['醒','觉','悟'] },
+  // 四季
+  '春': { same:['夏','秋','冬','季'], cause:['来','归','至','去'], extend:['风','雨','花','月','水'], reverse:['秋','冬','暮'] },
+  '秋': { same:['春','夏','冬','季'], cause:['至','来','深','去'], extend:['月','风','水','叶','霜'], reverse:['春','夏','晨'] },
+  '冬': { same:['春','夏','秋','季'], cause:['至','来','深','去'], extend:['雪','霜','寒','风','夜'], reverse:['春','夏','暖'] },
+  // 方位/空间
+  '天': { same:['空','宇','穹','霄','汉'], cause:['望','问','破','冲'], extend:['月','星','云','风','雨'], reverse:['地','下','渊'] },
+  '空': { same:['天','宇','虚','穹'], cause:['破','穿','悟','入'], extend:['谷','山','林','月','风'], reverse:['实','满','盈'] },
+  // 颜色
+  '白': { same:['素','皓','雪','银','霜'], cause:['覆','映','照'], extend:['衣','雪','月','发','羽'], reverse:['黑','玄','墨'] },
+  '青': { same:['翠','碧','苍','绿','黛'], cause:['染','覆','映'], extend:['山','松','竹','峰','天'], reverse:['白','素','红'] },
+  '玄': { same:['黑','墨','冥','暗','幽'], cause:['入','探','悟','穿'], extend:['天','夜','冥','谷','渊'], reverse:['白','明','光'] },
+  '朱': { same:['红','赤','丹','绯','殷'], cause:['染','映','点'], extend:['砂','唇','霞','门','笔'], reverse:['白','素','青'] },
+  // 情感/气质
+  '傲': { same:['孤','冷','高','寒','凛'], cause:['立','视','对','持'], extend:['骨','气','然','世','霜'], reverse:['谦','恭','顺'] },
+  '逸': { same:['闲','悠','隐','逍','散'], cause:['出','入','游','居'], extend:['尘','世','云','风','鹤'], reverse:['劳','忙','拘'] },
+  '静': { same:['寂','宁','安','定','默'], cause:['守','坐','听','观'], extend:['夜','月','山','林','泉'], reverse:['动','喧','闹'] },
+  '隐': { same:['藏','匿','遁','避','幽'], cause:['入','居','修','避'], extend:['山','林','谷','世','尘'], reverse:['显','出','露'] },
+  '侠': { same:['义','勇','豪','忠','刚'], cause:['行','仗','闯','走'], extend:['客','剑','风','江'], reverse:['怯','懦'] },
+  '勇': { same:['刚','猛','壮','豪','悍'], cause:['往','闯','战','冲'], extend:['气','武','剑','军','阵'], reverse:['怯','懦'] },
+  // 力量
+  '力': { same:['劲','功','势','威','能'], cause:['蓄','发','聚','运'], extend:['千','万','破','擎'], reverse:['弱','柔'] },
+  '刚': { same:['强','硬','坚','毅','劲'], cause:['淬','炼','铸','磨'], extend:['骨','气','剑','心'], reverse:['柔','软','弱'] },
+  // 时间
+  '晨': { same:['朝','旦','晓','曙','曦'], cause:['破','迎','待','起'], extend:['光','风','露','星','鸟'], reverse:['暮','夕','夜'] },
+  '暮': { same:['夕','晚','宵','暝','阑'], cause:['至','临','入','深'], extend:['色','云','烟','山','江'], reverse:['晨','朝','旦'] },
+  // 动作
+  '啸': { same:['吟','咏','歌','鸣','吼'], cause:['对','仰','长'], extend:['风','天','山','谷','林'], reverse:['默','静'] },
+  '吟': { same:['咏','啸','歌','颂','唱'], cause:['低','长','独'], extend:['风','月','花','雨','夜'], reverse:['默','止'] },
+  '醉': { same:['痴','迷','沉','酣','梦'], cause:['卧','眠','听','望'], extend:['酒','月','花','风','夜'], reverse:['醒','觉','悟'] },
+};
+
+function generateRegularCourtesy(givenName, usedSet) {
+  const prefixes = ['子','之','公','无','亦','若','如','以','一','不','允','承','允','思'];
+  const len = givenName.length;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    let courtesy;
+    if (len === 1) courtesy = randItem(prefixes) + givenName;
+    else if (len === 2) {
+      const style = Math.random();
+      if (style < 0.3) courtesy = givenName[1] + givenName[0];
+      else if (style < 0.6) courtesy = givenName[0] + '之' + givenName[1];
+      else courtesy = randItem(prefixes) + (Math.random() < 0.5 ? givenName[0] : givenName[1]);
+    } else courtesy = givenName;
+    if (courtesy && !usedSet.has(courtesy)) return courtesy;
+  }
+  return null;
+}
+
+function generateArtisticCourtesy(givenName, facets, emotions, usedSet) {
+  const chars = [...givenName];
+  const concepts = [];
+  for (const c of chars) {
+    if (SEMANTIC_GRAPH[c]) concepts.push(c);
+  }
+  if (concepts.length === 0) {
+    for (const f of facets) {
+      const fchars = FACET_CHARS[f];
+      if (fchars) concepts.push(randItem(fchars.split('')));
+      if (concepts.length >= 2) break;
+    }
+  }
+  if (concepts.length === 0) {
+    const fallback = '寒霜风月云烟山松竹梅';
+    return randItem(fallback.split('')) + randItem(fallback.split(''));
+  }
+  const relationTypes = ['same','cause','extend','reverse'];
+  const relType = randItem(relationTypes);
+  const candidates = [];
+  for (const concept of concepts) {
+    const graph = SEMANTIC_GRAPH[concept];
+    if (graph && graph[relType]) candidates.push(...graph[relType]);
+  }
+  if (candidates.length === 0) {
+    for (const rt of relationTypes) {
+      for (const concept of concepts) {
+        const graph = SEMANTIC_GRAPH[concept];
+        if (graph && graph[rt]) candidates.push(...graph[rt]);
+      }
+      if (candidates.length > 0) break;
+    }
+  }
+  if (candidates.length === 0) {
+    const fallback = '霜雪风云月烟雨';
+    return randItem(fallback.split('')) + randItem(fallback.split(''));
+  }
+  for (let attempt = 0; attempt < 10; attempt++) {
+    let courtesy;
+    if (candidates.length >= 2 && Math.random() < 0.5) {
+      const c1 = randItem(candidates);
+      const c2Pool = candidates.filter(c => c !== c1);
+      courtesy = c2Pool.length > 0 ? c1 + randItem(c2Pool) : c1 + randItem('之子如以若'.split(''));
+    } else {
+      courtesy = randItem(candidates);
+    }
+    if (courtesy && courtesy.length >= 1 && courtesy.length <= 3 && !usedSet.has(courtesy)) return courtesy;
+  }
+  return null;
+}
+
+function generateCourtesyName(givenName, mode, facets, emotions, usedSet) {
+  if (mode === 'artistic') {
+    const result = generateArtisticCourtesy(givenName, facets, emotions, usedSet);
+    if (result) return result;
+  }
+  return generateRegularCourtesy(givenName, usedSet);
+}
+
+function randItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+
+// 根据根字生成变体名（每字至少6种变化）
+const NAME_VARIANTS = {
+  '凡': ['凡尘','非凡','逸凡','凡修','凡生','凡梦','凡羽','凡歌','一凡','少凡','凡之','若凡'],
+  '飞': ['飞白','飞羽','飞星','飞鸿','飞霜','飞月','飞云','飞凌','若飞','腾飞','云飞','如飞'],
+  '云': ['云舒','云歌','云岚','云熙','云梦','云泽','云帆','云逸','子云','凌云','云起','云归'],
+  '雪': ['雪见','雪舞','雪落','雪晴','雪鸢','雪瑶','雪凝','映雪','暮雪','初雪','飞雪','如雪'],
+  '雨': ['雨晴','雨薇','雨涵','雨桐','雨竹','雨霖','烟雨','微雨','听雨','沐雨','雨声','雨歇'],
+  '风': ['风吟','风眠','风澈','风临','风岚','听风','御风','追风','临风','西风','风起','风止'],
+  '月': ['月白','月吟','月歌','月瑶','月影','月汐','映月','邀月','皓月','新月','星月','秋月'],
+  '清': ['清和','清浅','清歌','清欢','清尘','清梦','清辞','清漪','思清','怀清','清如','清扬'],
+  '天': ['天宇','天佑','天赐','天泽','天歌','天行','天一','昊天','凌天','问天','破天','惊天'],
+  '子': ['子轩','子涵','子墨','子玉','子衿','子安','子敬','子谦','子乔','子期','子言','子默'],
+  '一': ['一鸣','一凡','一言','一诺','一白','一心','一念','一尘','一歌','一澜','一如','一空'],
+  '安': ['安然','安宁','安歌','安阳','安远','安澜','安若','安和','安之','安言','安在','安生'],
+  '知': ['知夏','知鱼','知遥','知非','知意','知言','知秋','知微','知白','知守','知行','知返'],
+  '念': ['念安','念慈','念白','念一','念之','念归','念远','念初','念君','念昔','念旧','念念'],
+  '若': ['若水','若曦','若愚','若云','若风','若华','若兰','若光','若尘','若生','若雪','若安'],
+  '书': ['书瑶','书白','书言','书远','书华','书逸','书尘','书航','书文','书晴','书怀','书剑'],
+  '白': ['白羽','白衣','白言','白歌','白尘','白落','白月','白霜','飞白','暮白','白首','白露'],
+  '寒': ['寒江','寒霜','寒星','寒月','寒冰','寒烟','寒露','寒山','寒秋','寒之','寒夜','寒川'],
+  '星': ['星河','星野','星辰','星落','星月','星尘','星沉','星移','星瞳','流星','星辉','星光'],
+  '无': ['无痕','无尘','无言','无念','无忧','无极','无为','无心','无情','无名','无霜','无际'],
+  '千': ['千寻','千帆','千夜','千山','千雪','千月','千尘','千歌','千言','千落','千重','千里'],
+  '归': ['归远','归尘','归雁','归去','归来','归真','归途','归晚','归海','归一','同归','忘归'],
+  '远': ['远之','远山','远道','远行','远帆','远星','致远','清远','明远','怀远','悠远','深远'],
+  '长': ['长风','长空','长歌','长河','长安','长卿','长天','长夜','长青','长生','长醉','独长'],
+  '明': ['明远','明杰','明哲','明心','明月','明光','明白','明之','若明','景明','空明','光明'],
+  '梦': ['梦瑶','梦蝶','梦溪','梦泽','梦华','梦影','梦回','如梦','寻梦','入梦','惊梦','清梦'],
+  '溪': ['溪云','溪月','溪亭','溪山','溪风','溪声','林溪','云溪','雪溪','清溪','竹溪','花溪'],
+  '山': ['山远','山空','山静','山幽','山青','山月','千山','空山','远山','春山','青山','寒山'],
+  '水': ['水云','水月','水清','水静','水碧','水天','若水','静水','云水','烟水','秋水','临水'],
+  '春': ['春风','春雨','春山','春水','春花','春草','春归','春去','春来','逢春','长春','阳春'],
+  '秋': ['秋水','秋月','秋风','秋叶','秋霜','秋露','千秋','清秋','寒秋','知秋','望秋','临秋'],
+  '海': ['海生','海月','海风','海天','海蓝','海平','沧海','碧海','云海','瀚海','星海','望海'],
+  '林': ['林风','林泉','林溪','林海','林深','林幽','林间','林晚','空林','深林','松林','霜林'],
+  '玉': ['玉寒','玉暖','玉生','玉烟','玉露','玉尘','玉衡','碧玉','温玉','玉如','玉清','玉润'],
+  '剑': ['剑心','剑歌','剑鸣','剑舞','剑寒','剑锋','剑如','剑秋','听剑','问剑','剑之','孤剑'],
+  '松': ['松风','松涛','松寒','松雪','松青','松老','青松','松吟','栖松','万松','双松','乔松'],
+  '兰': ['兰若','兰舟','兰亭','兰泽','兰芷','兰蕙','兰之','幽兰','空兰','佩兰','兰溪','兰雪'],
+  '竹': ['竹喧','竹影','竹风','竹露','竹清','竹韵','幽竹','修竹','翠竹','竹溪','竹里','竹之'],
+  '梅': ['梅影','梅香','梅雪','梅寒','梅枝','梅开','红梅','寒梅','白梅','梅之','寻梅','青梅'],
+  '龙': ['龙吟','龙腾','龙渊','龙战','龙游','龙飞','云龙','青龙','潜龙','飞龙','龙之','化龙'],
+  '凤': ['凤鸣','凤舞','凤歌','凤羽','凤翔','凤华','凤凰','丹凤','玉凤','凤之','凤飞','惊凤'],
+  '鸿': ['鸿飞','鸿影','鸿声','鸿雁','鸿蒙','鸿渐','惊鸿','飞鸿','孤鸿','征鸿','归鸿','雪鸿'],
+  '鹤': ['鹤鸣','鹤影','鹤飞','鹤寿','鹤发','鹤归','白鹤','黄鹤','孤鹤','野鹤','云鹤','松鹤'],
+  '烟': ['烟雨','烟波','烟岚','烟霞','烟水','烟云','烟柳','含烟','暮烟','轻烟','如烟','风烟'],
+  '霞': ['霞影','霞光','霞蔚','霞飞','霞满','霞红','晚霞','朝霞','飞霞','落霞','云霞','锦霞'],
+  '霜': ['霜华','霜天','霜月','霜林','霜白','霜寒','清霜','飞霜','寒霜','微霜','轻霜','玉霜'],
+  '露': ['露华','露白','露凝','露清','露寒','露浓','白露','寒露','微露','清露','玉露','饮露'],
+  '晴': ['晴川','晴空','晴岚','晴雪','晴日','晴云','晚晴','新晴','乍晴','晴之','雨晴','晴光'],
+  '瑶': ['瑶光','瑶台','瑶琴','瑶池','瑶林','瑶华','瑶之','琼瑶','碧瑶','锦瑶','瑶歌','瑶月'],
+  '华': ['华年','华发','华章','华彩','华光','华清','月华','岁华','韶华','风华','天华','梦华'],
+  '冰': ['冰心','冰弦','冰清','冰霜','冰雪','冰寒','如冰','寒冰','凝冰','冰之','冰月','玉冰'],
+};
+
+// 常见搭配前缀/后缀
+const MIDDLE_CHARS = ['之','如','以','若','亦','与','和','同','从','为','有','可','所','其','而','于','是','不','未','已','且','乃','尚','犹','夫','或','即','则','故','因'];
+const PREFIX_CHARS = ['小','阿','大','老','是','有','可','所','其','谁','何','胡','曷','奚','焉','安','此','斯','唯','维','乃'];
+
+function makeVariant(nameRoot, usedSet, maxLen = 4, genderPool = null) {
+  const root = nameRoot.slice(-1);
+  const variants = NAME_VARIANTS[root] || NAME_VARIANTS[nameRoot];
+  if (variants) {
+    const available = variants.filter(v => v.length <= maxLen && !usedSet.has(v));
+    if (available.length > 0) return randItem(available);
+  }
+
+  const poolA = genderPool || MALE_GIVEN;
+  const poolB = genderPool || FEMALE_GIVEN;
+
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const style = Math.random();
+    let result;
+    if (style < 0.35) {
+      const prefix = randItem(PREFIX_CHARS);
+      result = prefix + nameRoot;
+    } else if (style < 0.7) {
+      const chars = [...new Set([...poolA, ...poolB].flatMap(w => [...w]).filter(c => !nameRoot.includes(c) && /[\u4e00-\u9fff]/.test(c)))];
+      if (chars.length === 0) continue;
+      result = nameRoot + randItem(chars);
+    } else {
+      const mid = randItem(MIDDLE_CHARS);
+      const chars = [...new Set([...poolA, ...poolB].flatMap(w => [...w]).filter(c => !nameRoot.includes(c) && /[\u4e00-\u9fff]/.test(c)))];
+      if (chars.length === 0) continue;
+      const extra = randItem(chars);
+      result = Math.random() < 0.5 ? extra + mid + nameRoot : nameRoot + mid + extra;
+    }
+    if (result && result.length > nameRoot.length && result.length <= maxLen && !usedSet.has(result)) return result;
+  }
+  return null;
+}
+
+function detectGender(name) {
+  if (MALE_GIVEN.includes(name)) return 'male';
+  if (FEMALE_GIVEN.includes(name)) return 'female';
+  return 'unisex';
+}
+function pickByGender(gender) {
+  return gender === 'male' ? MALE_GIVEN : gender === 'female' ? FEMALE_GIVEN : null;
+}
+
+// ========== 三维描述解析 ==========
+function parseDescription(text) {
+  const t = text.trim();
+  const genderHints = [];
+
+  // 维度1: 检测体裁
+  let genre = GENRE_FALLBACK;
+  for (const g of GENRE_RULES) {
+    for (const w of g.kw.split(/\s+/)) {
+      if (w && t.includes(w)) { genre = g; break; }
+    }
+    if (genre.id !== 'default') break;
+  }
+
+  // 维度2: 匹配角色原型（最长匹配优先）
+  const matchedRoles = [];
+  const roleKeys = Object.keys(ROLE_ARCHETYPES).sort((a, b) => b.length - a.length);
+  for (const rk of roleKeys) {
+    if (t.includes(rk)) {
+      matchedRoles.push({ name: rk, ...ROLE_ARCHETYPES[rk] });
+    }
+  }
+
+  if (matchedRoles.length === 0) {
+    const jobHints = ['师','者','人','客','士','侠','子','家','手','匠'];
+    for (const h of jobHints) {
+      const idx = t.indexOf(h);
+      if (idx > 0) {
+        const candidate = t.substring(Math.max(0, idx - 2), idx + 1);
+        for (const rk of roleKeys) {
+          if (candidate.includes(rk) || rk.includes(candidate)) {
+            matchedRoles.push({ name: rk, ...ROLE_ARCHETYPES[rk] });
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  // 维度3: 检测情感基调
+  const emotions = [];
+  for (const e of EMOTION_RULES) {
+    for (const w of e.kw.split(/\s+/)) {
+      if (w && t.includes(w)) { emotions.push(e); break; }
+    }
+  }
+
+  for (const [keywords, vibe, gh] of VIBE_RULES) {
+    for (const w of keywords.split(' ')) {
+      if (t.includes(w)) { if (gh) genderHints.push(gh); break; }
+    }
+  }
+  const g = genderHints.filter(x => x === 'male').length;
+  const f = genderHints.filter(x => x === 'female').length;
+  const genderHint = g > f ? 'male' : f > g ? 'female' : null;
+
+  return { genre, matchedRoles, emotions, genderHint, raw: t };
+}
+
+function generateByDescription(desc, gender, count, fixedSurname, fixedGivenName) {
+  const t = desc.trim();
+  if (!t) return [];
+
+  const { genre, matchedRoles, emotions, genderHint } = parseDescription(t);
+  const effectiveGender = gender !== 'random' ? gender : (genderHint || (Math.random() < 0.5 ? 'male' : 'female'));
+
+  let allChars = '';
+  let allSurnames = [];
+
+  if (matchedRoles.length > 0) {
+    for (const role of matchedRoles) {
+      for (const facet of role.facets) {
+        if (FACET_CHARS[facet]) allChars += FACET_CHARS[facet];
+        if (FACET_SURNAMES[facet]) allSurnames.push(...FACET_SURNAMES[facet]);
+      }
+    }
+  }
+
+  if (emotions.length > 0) {
+    for (const e of emotions) {
+      allChars += e.chars;
+    }
+  }
+
+  allChars += genre.chars;
+
+  const uniqueChars = [...new Set(allChars.split(''))].filter(c => /[\u4e00-\u9fff]/.test(c));
+  const uniqueSurnames = [...new Set(allSurnames)];
+
+  const finalChars = uniqueChars.length >= 3 ? uniqueChars : '清寒墨云月溪岚风竹兰书素淡远灵逸'.split('');
+  const finalSurnames = uniqueSurnames.length >= 3 ? uniqueSurnames : [...SURNAMES];
+
+  const surnames = fixedSurname
+    ? [fixedSurname]
+    : finalSurnames.length > 0
+      ? shuffle([...finalSurnames])
+      : shuffle([...SURNAMES]);
+
+  const names = [];
+  const used = new Set();
+
+  for (let i = 0; i < count * 4 && names.length < count; i++) {
+    const sur = randItem(surnames);
+    let gn;
+
+    if (fixedGivenName) {
+      const maxLen = (sur.length <= 1 && fixedGivenName.length <= 1) ? 2 : 3;
+      const variant = makeVariant(fixedGivenName, used, maxLen, effectiveGender === 'random' ? null : pickByGender(effectiveGender));
+      gn = variant || fixedGivenName;
+      used.add(gn);
+    } else {
+      // 1字名或2字名，各50%
+      const len = Math.random() < 0.5 ? 1 : 2;
+      const selected = [];
+      for (let j = 0; j < len; j++) {
+        const c = randItem(finalChars);
+        if (!selected.includes(c)) selected.push(c);
+      }
+      gn = selected.join('');
+      if (used.has(gn) || gn.length < 1) continue;
+      used.add(gn);
+    }
+
+    const full = sur + gn;
+    if (!used.has(full)) {
+      used.add(full);
+      const dg = detectGender(gn);
+      const entry = {
+        surname: sur,
+        givenName: gn,
+        fullName: full,
+        gender: dg !== 'unisex' ? dg : effectiveGender,
+      };
+      if (window._courtesyMode && window._courtesyMode !== 'off') {
+        const courtesy = generateCourtesyName(gn, window._courtesyMode, [...allFacets], emotions, used);
+        if (courtesy) { entry.courtesy = courtesy; used.add(courtesy); }
+      }
+      names.push(entry);
+    }
+  }
+  return names.slice(0, count);
+}
+
+// ========== 意境模式生成 ==========
+function generateByArtistic(desc, gender, count, fixedSurname, fixedGivenName) {
+  const t = (desc || '').trim();
+  const { genre, matchedRoles, emotions, genderHint } = parseDescription(t || '通用');
+  const effectiveGender = gender !== 'random' ? gender : (genderHint || (Math.random() < 0.5 ? 'male' : 'female'));
+
+  const allFacets = new Set();
+  for (const role of matchedRoles) {
+    role.facets.forEach(f => allFacets.add(f));
+  }
+  if (allFacets.size === 0) {
+    allFacets.add('calm');
+    allFacets.add('elegant');
+  }
+
+  const surnames = fixedSurname
+    ? [fixedSurname]
+    : shuffle([...SURNAMES]);
+
+  const names = [];
+  const used = new Set();
+
+  for (let i = 0; i < count * 6 && names.length < count; i++) {
+    const sur = randItem(surnames);
+    let gn;
+
+    if (fixedGivenName) {
+      const maxLen = (sur.length <= 1 && fixedGivenName.length <= 1) ? 2 : 3;
+      const variant = makeVariant(fixedGivenName, used, maxLen, effectiveGender === 'random' ? null : pickByGender(effectiveGender));
+      gn = variant || fixedGivenName;
+    } else {
+      gn = generateArtisticName([...allFacets], emotions, used);
+    }
+
+    if (!gn) continue;
+
+    const full = sur + gn;
+    if (!used.has(full)) {
+      used.add(full);
+      const dg = detectGender(gn);
+      const entry = {
+        surname: sur,
+        givenName: gn,
+        fullName: full,
+        gender: dg !== 'unisex' ? dg : effectiveGender,
+      };
+      if (window._courtesyMode && window._courtesyMode !== 'off') {
+        const courtesy = generateCourtesyName(gn, window._courtesyMode === 'artistic' ? 'artistic' : 'regular', [...allFacets], emotions, used);
+        if (courtesy) { entry.courtesy = courtesy; used.add(courtesy); }
+      }
+      names.push(entry);
+    }
+  }
+  return names.slice(0, count);
+}
+
+function generate(surname, givenName, gender, count) {
+  const names = [];
+  const usedFull = new Set();
+  const usedGiven = new Set();
+
+  for (let i = 0; i < count; i++) {
+    let s = surname;
+    let g = givenName;
+    let dg;
+
+    if (s && !g) {
+      const pool = gender === 'random' ? [...MALE_GIVEN, ...FEMALE_GIVEN, ...UNISEX_GIVEN] : pickByGender(gender);
+      const available = shuffle([...pool]).filter(n => !usedGiven.has(n));
+      g = available.length > 0 ? available[0] : randItem(pool);
+      usedGiven.add(g);
+      dg = detectGender(g);
+    }
+    else if (!s && g) {
+      const shuffled = shuffle([...SURNAMES]);
+      for (const cand of shuffled) {
+        if (!usedFull.has(cand + g)) { s = cand; break; }
+      }
+      if (!s) s = randItem(SURNAMES);
+      dg = detectGender(g);
+    }
+    else if (s && g) {
+      const maxGivenLen = (s.length <= 1 && g.length <= 1) ? 2 : 3;
+      const pool = gender === 'random' ? null : pickByGender(gender);
+      const variant = makeVariant(g, usedGiven, maxGivenLen, pool);
+      if (variant) {
+        g = variant;
+        usedGiven.add(variant);
+      }
+      dg = gender === 'random' ? detectGender(g) : gender;
+    }
+    else {
+      s = randItem(SURNAMES);
+      const pool = gender === 'random' ? [...MALE_GIVEN, ...FEMALE_GIVEN, ...UNISEX_GIVEN] : pickByGender(gender);
+      g = randItem(pool);
+      dg = detectGender(g);
+    }
+
+    const full = s + g;
+    if (!usedFull.has(full)) {
+      usedFull.add(full);
+      const entry = { surname: s, givenName: g, fullName: full, gender: dg || 'unisex' };
+      if (window._courtesyMode && window._courtesyMode !== 'off') {
+        const courtesy = generateCourtesyName(g, window._courtesyMode === 'artistic' ? 'artistic' : 'regular', [], [], usedFull);
+        if (courtesy) { entry.courtesy = courtesy; usedFull.add(courtesy); }
+      }
+      names.push(entry);
+    } else if (i - names.length > count * 3) {
+      break;
+    } else {
+      i--;
+    }
+  }
+  return names.slice(0, count);
+}
+
+// ========== UI ==========
+const $ = id => document.getElementById(id);
+const $surname = $('surname');
+const $givenName = $('givenName');
+const $count = $('count');
+const $gender = $('gender');
+const $description = $('description');
+const $detectInfo = $('detectInfo');
+const $namesCtn = $('namesContainer');
+const $emptyState = $('emptyState');
+const $countInfo = $('countInfo');
+const toast = $('toast');
+
+// AI 配置
+const AI_PROVIDERS = {
+  freeqwu:{name:'Free QWQ (免费，不稳定)',base:'https://api.suanli.cn/v1',model:'free:QwQ-32B',needKey:false},
+  siliconflow:{name:'SiliconFlow',base:'https://api.siliconflow.cn/v1',model:'Qwen/Qwen2-7B-Instruct'},
+  zhipu:{name:'智谱AI',base:'https://open.bigmodel.cn/api/paas/v4/',model:'GLM-4.7-Flash'},
+  deepseek:{name:'DeepSeek',base:'https://api.deepseek.com/v1',model:'deepseek-chat'},
+  moonshot:{name:'Moonshot (Kimi)',base:'https://api.moonshot.cn/v1',model:'moonshot-v1-auto'},
+  qwen:{name:'通义千问',base:'https://dashscope.aliyuncs.com/compatible-mode/v1',model:'qwen-turbo'},
+  openai:{name:'OpenAI',base:'https://api.openai.com/v1',model:'gpt-4o-mini'},
+  claude:{name:'Claude',base:'https://api.anthropic.com/v1',model:'claude-3-haiku-20240307'},
+  gemini:{name:'Gemini',base:'https://generativelanguage.googleapis.com/v1beta',model:'gemini-1.5-flash'},
+  custom:{name:'自定义服务器',base:'',model:''},
+};
+
+// 存储格式: {enabled, activeProvider, keys:{...}, customUrls:{...}}
+function loadAIState(){
+  let s = {enabled:false, activeProvider:'deepseek', keys:{}, customUrls:{}};
+  try{
+    const r=JSON.parse(localStorage.getItem('aiState'));
+    if(r){
+      s.enabled=!!r.enabled;
+      if(r.keys) s.keys=r.keys;
+      if(r.activeProvider) s.activeProvider=r.activeProvider;
+      if(r.customUrls) s.customUrls=r.customUrls;
+      if(r.config && r.config.apiKey && !s.keys[r.config.provider]){
+        s.keys[r.config.provider]=r.config.apiKey;
+        s.activeProvider=r.config.provider;
+      }
+    }
+  }catch{}
+  if(Object.keys(s.keys).length===0){
+    try{const c=JSON.parse(localStorage.getItem('aiConfig'));if(c&&c.apiKey)s.keys[c.provider||'deepseek']=c.apiKey}catch{}
+  }
+  return s;
+}
+function saveAIState(s){localStorage.setItem('aiState',JSON.stringify(s))}
+
+function updateAIUI(){
+  const state = loadAIState();
+  const toggle = $('aiToggle');
+  const status = $('aiStatus');
+  const grp = $('aiGroup');
+  grp.classList.remove('ai-on','ai-off');
+  const provider = state.activeProvider;
+  const isCustom = provider === 'custom';
+  const p = AI_PROVIDERS[provider];
+  const noKeyNeeded = p && p.needKey === false;
+  const hasKey = !!state.keys[provider] || noKeyNeeded;
+  const hasUrl = isCustom ? !!state.customUrls[provider] : true;
+  if ((hasKey || isCustom) && hasUrl) {
+    const displayName = isCustom && state.customUrls[provider]
+      ? `自定义: ${state.customUrls[provider].replace(/^https?:\/\//,'').substring(0,25)}`
+      : (p ? p.name : provider);
+    toggle.classList.toggle('on', state.enabled);
+    if (state.enabled) {
+      status.textContent = displayName;
+      grp.classList.add('ai-on');
+    } else {
+      status.textContent = displayName;
+      grp.classList.add('ai-off');
+    }
+  } else {
+    toggle.classList.remove('on');
+    status.textContent = '未配置';
+    grp.classList.add('ai-off');
+  }
+}
+
+// 开关切换
+$('aiToggle').addEventListener('click',function(){
+  const state = loadAIState();
+  const provider = state.activeProvider;
+  const isCustom = provider === 'custom';
+  const p = AI_PROVIDERS[provider];
+  const noKeyNeeded = p && p.needKey === false;
+  const configured = isCustom ? state.customUrls[provider] : (state.keys[provider] || noKeyNeeded);
+  if (!configured) { showToast('请先配置当前模型'); return; }
+  state.enabled = !state.enabled;
+  saveAIState(state);
+  updateAIUI();
+  showToast(state.enabled ? 'AI 已开启' : 'AI 已关闭');
+});
+
+// 配置按钮
+$('aiConfigBtn').addEventListener('click',()=>{
+  const body = $('aiBody');
+  const showing = body.classList.toggle('show');
+  if (showing) {
+    const state = loadAIState();
+    const provider = state.activeProvider;
+    $('aiProvider').value = provider;
+    $('aiApiKey').value = state.keys[provider] || '';
+    $('customBaseUrl').value = state.customUrls[provider] || '';
+    $('customUrlRow').classList.toggle('show', provider === 'custom');
+    $('aiMsg').textContent = '';
+  }
+});
+
+// 切换模型时自动填充该模型已保存的 Key 和自定义URL
+$('aiProvider').addEventListener('change',function(){
+  const state = loadAIState();
+  const provider = this.value;
+  const p = AI_PROVIDERS[provider];
+  const noKeyNeeded = p && p.needKey === false;
+  $('aiApiKey').value = state.keys[provider] || '';
+  $('customBaseUrl').value = state.customUrls[provider] || '';
+  $('customUrlRow').classList.toggle('show', provider === 'custom');
+  $('aiMsg').textContent = '';
+  if (noKeyNeeded) {
+    $('aiApiKey').value = '';
+    $('aiApiKey').placeholder = 'Free QWQ 无需 API Key';
+    $('aiApiKey').disabled = true;
+    state.activeProvider = provider;
+    state.enabled = true;
+    saveAIState(state);
+    updateAIUI();
+    showToast(`${p.name} 已自动启用`);
+  } else {
+    $('aiApiKey').placeholder = '输入 API Key';
+    $('aiApiKey').disabled = false;
+  }
+});
+
+$('aiSaveBtn').addEventListener('click',()=>{
+  const provider = $('aiProvider').value;
+  const apiKey = $('aiApiKey').value.trim();
+  const customUrl = $('customBaseUrl').value.trim();
+  const isCustom = provider === 'custom';
+  const p = AI_PROVIDERS[provider];
+  const noKeyNeeded = p && p.needKey === false;
+  if (isCustom && !customUrl) { $('aiMsg').textContent='请输入服务器地址'; return; }
+  if (!isCustom && !noKeyNeeded && !apiKey) { $('aiMsg').textContent='请输入 API Key'; return; }
+  const state = loadAIState();
+  if (apiKey) state.keys[provider] = apiKey; else delete state.keys[provider];
+  if (isCustom && customUrl) state.customUrls[provider] = customUrl;
+  state.activeProvider = provider;
+  state.enabled = true;
+  saveAIState(state);
+  $('aiBody').classList.remove('show');
+  $('aiMsg').textContent='';
+  updateAIUI();
+  const name = isCustom ? '自定义服务器' : (p?.name||provider);
+  showToast(`${name} 已保存并启用`);
+});
+
+$('aiClearBtn').addEventListener('click',()=>{
+  const state = loadAIState();
+  const provider = $('aiProvider').value;
+  delete state.keys[provider];
+  if(state.activeProvider===provider) state.enabled=false;
+  saveAIState(state);
+  $('aiApiKey').value='';
+  $('aiMsg').textContent='';
+  updateAIUI();
+  showToast(`${AI_PROVIDERS[provider]?.name||provider} Key 已清除`);
+});
+updateAIUI();
+
+// 生成
+$('generateBtn').addEventListener('click', async () => {
+  const surname = $surname.value.trim();
+  const givenName = $givenName.value.trim();
+  const desc = $description.value.trim();
+  const gender = $gender.value;
+  const count = Math.min(Math.max(1, parseInt($count.value) || 10), 50);
+
+  // 风格检测
+  if (desc) {
+    const { genre, matchedRoles, emotions, genderHint } = parseDescription(desc);
+    const tags = [];
+    if (genre.id !== 'default') tags.push(`体裁: ${genre.id}`);
+    if (matchedRoles.length) tags.push(`角色: ${matchedRoles.map(r => r.name).join('+')}`);
+    if (emotions.length) tags.push(`基调: ${emotions.map(e => e.id).join('+')}`);
+    const hint = genderHint ? (genderHint === 'male' ? '♂偏向男性' : '♀偏向女性') : '';
+    if (hint) tags.push(hint);
+    const cm = $('courtesyMode').value;
+    if (cm !== 'off') tags.push(`表字: ${cm === 'regular' ? '普通' : '意境'}`);
+    $detectInfo.textContent = `检测到: ${tags.join(' · ') || '通用风格'}`;
+    $detectInfo.style.display = 'block';
+  } else {
+    $detectInfo.style.display = 'none';
+  }
+
+  // 检查AI是否可用
+  const aiState = loadAIState();
+  const aiProvider = aiState.activeProvider;
+  const aiKey = aiState.keys[aiProvider];
+  const aiCustomUrl = aiState.customUrls[aiProvider];
+  const aiP = AI_PROVIDERS[aiProvider];
+  const aiNoKey = aiP && aiP.needKey === false;
+  const aiReady = aiProvider === 'custom' ? !!aiCustomUrl : (aiKey || aiNoKey);
+  const useAI = aiState.enabled && aiReady;
+
+  let names = null;
+  let engine = 'local';
+
+  if (useAI) {
+    names = await generateWithAI(desc || (surname || givenName ? '根据条件生成' : '自由发挥'), gender, count, {
+      provider: aiProvider,
+      apiKey: aiKey || '',
+      customBaseUrl: aiCustomUrl || ''
+    }, surname, givenName);
+    if (names) {
+      engine = `ai:${aiP?.name || aiProvider}`;
+    } else {
+      showToast('AI 请求失败，回退到本地引擎');
+    }
+  }
+
+  if (!names) {
+    const nameMode = $('nameMode').value;
+    window._nameMode = nameMode;
+    window._courtesyMode = $('courtesyMode').value;
+    if (nameMode === 'artistic') {
+      names = generateByArtistic(desc, gender, count, surname || undefined, givenName || undefined);
+      engine = 'local:意境';
+    } else if (desc) {
+      names = generateByDescription(desc, gender, count, surname || undefined, givenName || undefined);
+    } else {
+      names = generate(surname, givenName, gender, count);
+    }
+  }
+
+  render(names, engine);
+});
+
+$('clearBtn').addEventListener('click', () => {
+  $surname.value = '';
+  $givenName.value = '';
+  $description.value = '';
+  $count.value = '10';
+  $gender.value = 'random';
+  $('nameMode').value = 'regular';
+  $('courtesyMode').value = 'off';
+  $detectInfo.style.display = 'none';
+  $namesCtn.style.display = 'none';
+  $countInfo.style.display = 'none';
+  $emptyState.style.display = 'block';
+});
+
+function render(names, engine = 'local') {
+  $emptyState.style.display = 'none';
+  $namesCtn.style.display = 'grid';
+  $namesCtn.innerHTML = names.map(n => {
+    const bc = n.gender === 'male' ? 'badge-male' : n.gender === 'female' ? 'badge-female' : 'badge-unisex';
+    const gl = n.gender === 'male' ? '♂ 男' : n.gender === 'female' ? '♀ 女' : '⚤ 通用';
+    const meaningHtml = n.meaning ? `<div class="meaning" title="${n.meaning}">${n.meaning}</div>` : '';
+    const courtesyHtml = n.courtesy ? `<div class="courtesy">字：${n.courtesy}</div>` : '';
+    const copyText = escHtml(n.fullName + (n.courtesy ? '（字：' + n.courtesy + '）' : ''));
+    return `<div class="name-card" onclick="copyName('${copyText}')">
+      <div class="full-name">${n.fullName}</div>
+      <div class="detail">${n.surname} · ${n.givenName}</div>
+      ${courtesyHtml}
+      <div class="badge ${bc}">${gl}</div>
+      ${meaningHtml}
+    </div>`;
+  }).join('');
+  const engineLabel = engine === 'local' ? '本地引擎' : `AI: ${engine.replace('ai:','')}`;
+  $countInfo.textContent = `共 ${names.length} 个名字 · ${engineLabel} · 点击卡片复制`;
+  $countInfo.style.display = 'block';
+}
+
+function copyName(name) {
+  navigator.clipboard.writeText(name).catch(() => {});
+  showToast(`已复制: ${name}`);
+}
+function escHtml(s) { return s.replace(/'/g, "\\'"); }
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toast.classList.remove('show'), 1500);
+}
+
+async function generateWithAI(description, gender, count, cfg, surname, givenName) {
+  try {
+    const r = await fetch('/api/generate', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        surname, givenName, description, gender, count, useAI:true,
+        provider: cfg.provider,
+        apiKey: cfg.apiKey,
+        customBaseUrl: cfg.customBaseUrl
+      })
+    });
+    if (r.ok) { const d = await r.json(); return d.names || null; }
+  } catch {}
+  return null;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') $('generateBtn').click();
+});
+</script>
+</body>
+</html>
